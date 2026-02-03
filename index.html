@@ -1,0 +1,2031 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أكاديمية مصطفى دحرج</title>
+    
+    <!-- PWA Meta Tags -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1e40af">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="أكاديمية مصطفى">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --secondary: #06b6d4;
+            --bg-dark: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #312e81 100%);
+            --bg-light: linear-gradient(135deg, #e0f2fe 0%, #dbeafe 50%, #ede9fe 100%);
+            --text-dark: #1e293b;
+            --text-light: #ffffff;
+            --card-dark: rgba(255, 255, 255, 0.1);
+            --card-light: rgba(255, 255, 255, 0.9);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-light);
+            min-height: 100vh;
+            line-height: 1.6;
+            transition: all 0.5s ease;
+        }
+
+        body.light-mode {
+            background: var(--bg-light);
+            color: var(--text-dark);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .dark-mode-toggle {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.5rem;
+            transition: all 0.3s;
+        }
+
+        .dark-mode-toggle:hover {
+            transform: rotate(180deg);
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            animation: fadeInDown 1s ease;
+        }
+
+        .logo {
+            font-size: 4rem;
+            margin-bottom: 15px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #60a5fa, #f472b6, #22d3ee);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientShift 3s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .subjects {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
+        }
+
+        .subject-card {
+            background: var(--card-dark);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        body.light-mode .subject-card {
+            background: var(--card-light);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .subject-card:hover {
+            transform: translateY(-15px) scale(1.02);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.4);
+        }
+
+        .subject-icon {
+            font-size: 4.5rem;
+            margin-bottom: 15px;
+            display: block;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .subject-card h3 {
+            font-size: 1.6rem;
+            margin-bottom: 10px;
+        }
+
+        .lessons-count {
+            display: inline-block;
+            background: rgba(59, 130, 246, 0.3);
+            padding: 8px 18px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 15px 35px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: bold;
+            margin-top: 15px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.1rem;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 40px rgba(59, 130, 246, 0.5);
+        }
+
+        .subject-page, .dictionary-page {
+            display: none;
+            animation: slideIn 0.5s ease;
+        }
+
+        .subject-page.active, .dictionary-page.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .back-btn {
+            background: rgba(255,255,255,0.2);
+            margin-bottom: 20px;
+        }
+
+        .lessons-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .lesson-card {
+            background: var(--card-dark);
+            border-radius: 20px;
+            padding: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        body.light-mode .lesson-card {
+            background: var(--card-light);
+        }
+
+        .lesson-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-8px);
+        }
+
+        .lesson-card.completed {
+            border-color: #22c55e;
+            background: rgba(34, 197, 94, 0.1);
+        }
+
+        .lesson-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 2000;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .lesson-modal.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .lesson-content {
+            background: linear-gradient(135deg, #1e3a8a 0%, #312e81 100%);
+            border-radius: 30px;
+            padding: 40px;
+            max-width: 900px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            border: 3px solid rgba(255,215,0,0.3);
+        }
+
+        body.light-mode .lesson-content {
+            background: white;
+            color: var(--text-dark);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255,0,0,0.3);
+            border: none;
+            color: white;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.8rem;
+            transition: all 0.3s;
+        }
+
+        .close-modal:hover {
+            transform: rotate(90deg);
+        }
+
+        .lesson-title {
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+            color: #fbbf24;
+            text-align: center;
+        }
+
+        .cartoon-img {
+            width: 100%;
+            max-width: 400px;
+            height: 250px;
+            object-fit: cover;
+            margin: 20px auto;
+            display: block;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .interactive-box {
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 25px;
+            margin: 20px 0;
+            border: 2px dashed rgba(255,215,0,0.3);
+        }
+
+        .option-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 18px;
+            margin: 12px 0;
+            background: rgba(255,255,255,0.1);
+            border: 3px solid rgba(255,255,255,0.2);
+            color: white;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.2rem;
+        }
+
+        body.light-mode .option-btn {
+            color: var(--text-dark);
+            background: rgba(0,0,0,0.05);
+        }
+
+        .option-btn:hover {
+            transform: translateX(-10px);
+            background: rgba(59, 130, 246, 0.3);
+        }
+
+        .option-btn.correct {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.4), rgba(34, 197, 94, 0.2));
+            border-color: #22c55e;
+            animation: correctPulse 0.5s ease;
+        }
+
+        @keyframes correctPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .option-btn.wrong {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.4), rgba(239, 68, 68, 0.2));
+            border-color: #ef4444;
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .celebration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 3000;
+            display: none;
+        }
+
+        .celebration.active {
+            display: block;
+        }
+
+        .flower {
+            position: absolute;
+            font-size: 2rem;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .encouragement {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: linear-gradient(135deg, #fbbf24, #f472b6);
+            padding: 30px 50px;
+            border-radius: 25px;
+            font-size: 2rem;
+            font-weight: bold;
+            z-index: 3001;
+            text-align: center;
+            animation: encouragementPop 1s ease forwards;
+        }
+
+        @keyframes encouragementPop {
+            0% { transform: translate(-50%, -50%) scale(0); }
+            50% { transform: translate(-50%, -50%) scale(1.1); }
+            100% { transform: translate(-50%, -50%) scale(1); }
+        }
+
+        /* قاموس محسن */
+        .dictionary-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .dictionary-search {
+            background: rgba(255,255,255,0.1);
+            border-radius: 25px;
+            padding: 40px;
+            margin: 30px 0;
+            text-align: center;
+            border: 3px solid rgba(255,215,0,0.3);
+        }
+
+        body.light-mode .dictionary-search {
+            background: var(--card-light);
+        }
+
+        .dictionary-input-group {
+            display: flex;
+            gap: 15px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .dictionary-input {
+            flex: 1;
+            min-width: 250px;
+            padding: 20px 30px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            font-size: 1.3rem;
+            text-align: center;
+        }
+
+        body.light-mode .dictionary-input {
+            color: var(--text-dark);
+            background: white;
+        }
+
+        .dictionary-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            transform: scale(1.02);
+        }
+
+        .dict-btn {
+            padding: 20px 40px;
+            font-size: 1.2rem;
+        }
+
+        .translation-card {
+            background: linear-gradient(135deg, rgba(59,130,246,0.3), rgba(147,51,234,0.3));
+            border-radius: 25px;
+            padding: 40px;
+            margin: 30px 0;
+            display: none;
+            text-align: center;
+            border: 3px solid rgba(255,215,0,0.3);
+            animation: slideUp 0.5s ease;
+        }
+
+        .translation-card.show {
+            display: block;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .translation-card img {
+            width: 250px;
+            height: 250px;
+            object-fit: contain;
+            border-radius: 20px;
+            margin: 20px auto;
+            display: block;
+            background: white;
+            padding: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .translation-text {
+            font-size: 2.5rem;
+            margin: 20px 0;
+            color: #fbbf24;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .translation-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .word-card {
+            background: var(--card-dark);
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        body.light-mode .word-card {
+            background: var(--card-light);
+        }
+
+        .word-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary);
+        }
+
+        .word-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: contain;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            background: white;
+            padding: 10px;
+        }
+
+        .memory-grid-16 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            max-width: 500px;
+            margin: 20px auto;
+        }
+
+        .memory-card {
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            cursor: pointer;
+            transition: all 0.4s;
+            border: 3px solid rgba(255,255,255,0.3);
+        }
+
+        .memory-card.flipped {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            transform: rotateY(180deg);
+        }
+
+        .memory-card.matched {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            pointer-events: none;
+        }
+
+        .read-btn {
+            background: linear-gradient(135deg, #f472b6, #ec4899);
+            padding: 12px 25px;
+            border-radius: 25px;
+            border: none;
+            color: white;
+            cursor: pointer;
+            margin: 10px 5px;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+        }
+
+        .read-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .install-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: none;
+        }
+
+        .install-btn.show {
+            display: block;
+        }
+
+        .score-display {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, rgba(255,215,0,0.3), rgba(255,215,0,0.1));
+            border: 3px solid gold;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-weight: bold;
+            z-index: 100;
+            display: none;
+        }
+
+        .score-display.show {
+            display: block;
+        }
+
+        .dictionary-float-btn {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #f472b6, #a78bfa);
+            padding: 15px 30px;
+            border-radius: 50px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 1000;
+            border: none;
+            font-size: 1.1rem;
+        }
+
+        .hidden { display: none !important; }
+        .page { display: none; }
+        .page.active { display: block; }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            .subjects { grid-template-columns: 1fr; }
+            .lesson-content { padding: 25px; }
+            .memory-grid-16 { gap: 10px; }
+            .dictionary-input { min-width: 200px; font-size: 1.1rem; }
+            .translation-text { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <button class="dark-mode-toggle" onclick="toggleDarkMode()" title="تبديل الوضع">🌙</button>
+
+    <div class="celebration" id="celebration"></div>
+
+    <div class="score-display" id="scoreDisplay">
+        ⭐ <span id="scoreValue">0</span> نقطة
+    </div>
+
+    <div class="container">
+        <!-- الصفحة الرئيسية -->
+        <div id="homePage" class="page active">
+            <header>
+                <div class="logo">🎓</div>
+                <h1>أكاديمية مصطفى عبد العال دحرج</h1>
+                <p class="subtitle">مدرسة تفاعلية مجانية للأطفال من 4-14 سنة</p>
+                <a href="#subjects" class="btn">ابدأ رحلة التعلم! 🚀</a>
+            </header>
+
+            <section class="subjects" id="subjects">
+                <div class="subject-card" onclick="openSubject('english')">
+                    <span class="subject-icon">🇬🇧</span>
+                    <h3>اللغة الإنجليزية</h3>
+                    <p>حروف، كلمات، ألوان، أرقام، وتحيات</p>
+                    <span class="lessons-count">📚 5 دروس ناطقة</span>
+                </div>
+
+                <div class="subject-card" onclick="openSubject('arabic')">
+                    <span class="subject-icon">📖</span>
+                    <h3>اللغة العربية</h3>
+                    <p>حروف الهجاء، الحركات، قصص، وقراءة</p>
+                    <span class="lessons-count">📚 5 دروس</span>
+                </div>
+
+                <div class="subject-card" onclick="openSubject('math')">
+                    <span class="subject-icon">🔢</span>
+                    <h3>الرياضيات</h3>
+                    <p>جمع، طرح، ألغاز متغيرة، وضرب</p>
+                    <span class="lessons-count">📚 5 دروس تفاعلية</span>
+                </div>
+
+                <div class="subject-card" onclick="openSubject('science')">
+                    <span class="subject-icon">🔬</span>
+                    <h3>العلوم</h3>
+                    <p>نباتات، حيوانات، فضاء، وحواس</p>
+                    <span class="lessons-count">📚 5 دروس</span>
+                </div>
+
+                <div class="subject-card" onclick="openSubject('islamic')">
+                    <span class="subject-icon">🕌</span>
+                    <h3>التربية الإسلامية</h3>
+                    <p>أركان، قرآن، أذكار، وقصص الأنبياء</p>
+                    <span class="lessons-count">📚 5 دروس</span>
+                </div>
+
+                <div class="subject-card" onclick="openSubject('games')">
+                    <span class="subject-icon">🎮</span>
+                    <h3>ألعاب تعليمية</h3>
+                    <p>ذاكرة 16 مربع، ألوان، وألغاز</p>
+                    <span class="lessons-count">🎯 3 ألعاب</span>
+                </div>
+            </section>
+
+            <footer>
+                <p>© 2024 أكاديمية مصطفى دحرج - جميع الحقوق محفوظة</p>
+                <p>صنع ب❤️ للتعليم</p>
+            </footer>
+        </div>
+
+        <!-- صفحات المواد -->
+        <div id="subjectPage" class="subject-page">
+            <button class="btn back-btn" onclick="goHome()">← العودة للرئيسية</button>
+            <h2 id="subjectTitle"></h2>
+            <div class="progress-bar" style="background: rgba(255,255,255,0.2); height: 12px; border-radius: 6px; margin: 20px 0;">
+                <div id="progressBar" style="height: 100%; background: linear-gradient(90deg, #3b82f6, #06b6d4); border-radius: 6px; width: 0%; transition: 0.5s;"></div>
+            </div>
+            <div class="lessons-grid" id="lessonsContainer"></div>
+        </div>
+
+        <!-- صفحة القاموس المُصلحة -->
+        <div id="dictionaryPage" class="dictionary-page">
+            <button class="btn back-btn" onclick="goHome()">← العودة للرئيسية</button>
+            
+            <div class="dictionary-container">
+                <h2 style="text-align: center; font-size: 2.5rem; margin-bottom: 10px;">📚 قاموسي الشخصي</h2>
+                <p style="text-align: center; opacity: 0.9; margin-bottom: 30px;">اكتب كلمة بالعربية أو الإنجليزية للترجمة مع الصور</p>
+                
+                <div class="dictionary-search">
+                    <div class="dictionary-input-group">
+                        <input type="text" class="dictionary-input" id="dictInput" placeholder="مثال: تفاحة أو Apple" onkeypress="if(event.key==='Enter') translateWord()">
+                        <button class="btn dict-btn" onclick="translateWord()">🔍 ترجم الآن</button>
+                    </div>
+                    
+                    <div class="translation-buttons" style="margin-top: 20px;">
+                        <button class="read-btn" onclick="speak(document.getElementById('dictInput').value)">🔊 نطق الكلمة</button>
+                        <button class="read-btn" onclick="document.getElementById('dictInput').value=''; document.getElementById('dictInput').focus();" style="background: linear-gradient(135deg, #6b7280, #4b5563);">🔄 مسح</button>
+                    </div>
+                </div>
+
+                <!-- نتيجة الترجمة -->
+                <div class="translation-card" id="translationResult">
+                    <img id="resultImage" src="" alt="صورة الكلمة">
+                    <div class="translation-text" id="resultText"></div>
+                    <div class="translation-buttons">
+                        <button class="read-btn" onclick="speak(document.getElementById('resultAr').textContent, 'ar-SA')">🔊 عربي</button>
+                        <button class="read-btn" onclick="speak(document.getElementById('resultEn').textContent, 'en-US')">🔊 English</button>
+                        <button class="btn" onclick="saveCurrentWord()" style="background: linear-gradient(135deg, #22c55e, #16a34a);">💾 حفظ في قاموسي</button>
+                    </div>
+                    <div style="display: none;">
+                        <span id="resultAr"></span>
+                        <span id="resultEn"></span>
+                        <span id="currentWord"></span>
+                    </div>
+                </div>
+
+                <!-- الكلمات المحفوظة -->
+                <h3 style="margin: 40px 0 20px; text-align: center; color: #fbbf24;">💾 كلماتي المحفوظة</h3>
+                <div class="lessons-grid" id="savedWordsContainer">
+                    <p style="width: 100%; text-align: center; opacity: 0.7;">لا توجد كلمات محفوظة بعد. ابدأ الترجمة والحفظ!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة الدرس -->
+    <div class="lesson-modal" id="lessonModal">
+        <div class="lesson-content">
+            <button class="close-modal" onclick="closeLesson()">×</button>
+            <h3 class="lesson-title" id="lessonTitle"></h3>
+            <img class="cartoon-img" id="lessonImage" src="" alt="صورة تعليمية">
+            <div id="lessonBody"></div>
+        </div>
+    </div>
+
+    <button class="btn install-btn" id="installBtn" onclick="installApp()">📲 ثبت التطبيق</button>
+    <button class="dictionary-float-btn" onclick="openDictionary()">📚 القاموس</button>
+
+    <script>
+        // قاعدة بيانات القاموس الشاملة
+        const dictionaryDB = {
+            // إنجليزي → عربي
+            'apple': { ar: 'تفاحة', img: 'https://cdn-icons-png.flaticon.com/512/415/415733.png', en: 'Apple' },
+            'book': { ar: 'كتاب', img: 'https://cdn-icons-png.flaticon.com/512/2702/2702134.png', en: 'Book' },
+            'cat': { ar: 'قطة', img: 'https://cdn-icons-png.flaticon.com/512/616/616430.png', en: 'Cat' },
+            'dog': { ar: 'كلب', img: 'https://cdn-icons-png.flaticon.com/512/616/616554.png', en: 'Dog' },
+            'sun': { ar: 'شمس', img: 'https://cdn-icons-png.flaticon.com/512/869/869869.png', en: 'Sun' },
+            'moon': { ar: 'قمر', img: 'https://cdn-icons-png.flaticon.com/512/2033/2033921.png', en: 'Moon' },
+            'star': { ar: 'نجمة', img: 'https://cdn-icons-png.flaticon.com/512/1828/1828884.png', en: 'Star' },
+            'flower': { ar: 'زهرة', img: 'https://cdn-icons-png.flaticon.com/512/628/628283.png', en: 'Flower' },
+            'car': { ar: 'سيارة', img: 'https://cdn-icons-png.flaticon.com/512/3202/3202926.png', en: 'Car' },
+            'house': { ar: 'بيت', img: 'https://cdn-icons-png.flaticon.com/512/619/619153.png', en: 'House' },
+            'tree': { ar: 'شجرة', img: 'https://cdn-icons-png.flaticon.com/512/740/740878.png', en: 'Tree' },
+            'bird': { ar: 'طائر', img: 'https://cdn-icons-png.flaticon.com/512/3069/3069187.png', en: 'Bird' },
+            'fish': { ar: 'سمكة', img: 'https://cdn-icons-png.flaticon.com/512/2970/2970085.png', en: 'Fish' },
+            'ball': { ar: 'كرة', img: 'https://cdn-icons-png.flaticon.com/512/3089/3089803.png', en: 'Ball' },
+            'pen': { ar: 'قلم', img: 'https://cdn-icons-png.flaticon.com/512/3094/3094923.png', en: 'Pen' },
+            'banana': { ar: 'موزة', img: 'https://cdn-icons-png.flaticon.com/512/2909/2909808.png', en: 'Banana' },
+            'orange': { ar: 'برتقالة', img: 'https://cdn-icons-png.flaticon.com/512/721/721421.png', en: 'Orange' },
+            'grape': { ar: 'عنب', img: 'https://cdn-icons-png.flaticon.com/512/765/765613.png', en: 'Grape' },
+            'watermelon': { ar: 'بطيخ', img: 'https://cdn-icons-png.flaticon.com/512/740/740935.png', en: 'Watermelon' },
+            'strawberry': { ar: 'فراولة', img: 'https://cdn-icons-png.flaticon.com/512/415/415682.png', en: 'Strawberry' },
+            // عربي → إنجليزي
+            'تفاحة': { ar: 'تفاحة', img: 'https://cdn-icons-png.flaticon.com/512/415/415733.png', en: 'Apple' },
+            'كتاب': { ar: 'كتاب', img: 'https://cdn-icons-png.flaticon.com/512/2702/2702134.png', en: 'Book' },
+            'قطة': { ar: 'قطة', img: 'https://cdn-icons-png.flaticon.com/512/616/616430.png', en: 'Cat' },
+            'كلب': { ar: 'كلب', img: 'https://cdn-icons-png.flaticon.com/512/616/616554.png', en: 'Dog' },
+            'شمس': { ar: 'شمس', img: 'https://cdn-icons-png.flaticon.com/512/869/869869.png', en: 'Sun' },
+            'قمر': { ar: 'قمر', img: 'https://cdn-icons-png.flaticon.com/512/2033/2033921.png', en: 'Moon' },
+            'نجمة': { ar: 'نجمة', img: 'https://cdn-icons-png.flaticon.com/512/1828/1828884.png', en: 'Star' },
+            'زهرة': { ar: 'زهرة', img: 'https://cdn-icons-png.flaticon.com/512/628/628283.png', en: 'Flower' },
+            'سيارة': { ar: 'سيارة', img: 'https://cdn-icons-png.flaticon.com/512/3202/3202926.png', en: 'Car' },
+            'بيت': { ar: 'بيت', img: 'https://cdn-icons-png.flaticon.com/512/619/619153.png', en: 'House' },
+            'شجرة': { ar: 'شجرة', img: 'https://cdn-icons-png.flaticon.com/512/740/740878.png', en: 'Tree' },
+            'طائر': { ar: 'طائر', img: 'https://cdn-icons-png.flaticon.com/512/3069/3069187.png', en: 'Bird' },
+            'سمكة': { ar: 'سمكة', img: 'https://cdn-icons-png.flaticon.com/512/2970/2970085.png', en: 'Fish' },
+            'كرة': { ar: 'كرة', img: 'https://cdn-icons-png.flaticon.com/512/3089/3089803.png', en: 'Ball' },
+            'قلم': { ar: 'قلم', img: 'https://cdn-icons-png.flaticon.com/512/3094/3094923.png', en: 'Pen' },
+            'موزة': { ar: 'موزة', img: 'https://cdn-icons-png.flaticon.com/512/2909/2909808.png', en: 'Banana' },
+            'برتقالة': { ar: 'برتقالة', img: 'https://cdn-icons-png.flaticon.com/512/721/721421.png', en: 'Orange' },
+            'عنب': { ar: 'عنب', img: 'https://cdn-icons-png.flaticon.com/512/765/765613.png', en: 'Grape' },
+            'بطيخ': { ar: 'بطيخ', img: 'https://cdn-icons-png.flaticon.com/512/740/740935.png', en: 'Watermelon' },
+            'فراولة': { ar: 'فراولة', img: 'https://cdn-icons-png.flaticon.com/512/415/415682.png', en: 'Strawberry' }
+        };
+
+        const encouragements = [
+            '🌟 أحسنت! أنت بطل! 🌟',
+            '🎉 رائع! استمر في التألق! 🎉',
+            '⭐ إجابة صحيحة! أنت ذكي! ⭐',
+            '🏆 ممتاز! اجتزت التحدي! 🏆',
+            '💪 رائع! تستحق النجاح! 💪',
+            '🌈 أبدعت! أنت نجم! 🌈',
+            '🎊 صحيح! أحسنت التفكير! 🎊',
+            '👏 برافو! أنت الأفضل! 👏'
+        ];
+
+        let currentScore = 0;
+        let currentSubject = null;
+        let completedLessons = {};
+        let savedWords = JSON.parse(localStorage.getItem('savedWords') || '[]');
+        let currentTranslation = null;
+
+        // دوال أساسية
+        function toggleDarkMode() {
+            document.body.classList.toggle('light-mode');
+            document.querySelector('.dark-mode-toggle').textContent = 
+                document.body.classList.contains('light-mode') ? '☀️' : '🌙';
+            localStorage.setItem('darkMode', document.body.classList.contains('light-mode'));
+        }
+
+        if (localStorage.getItem('darkMode') === 'true') toggleDarkMode();
+
+        function celebrate() {
+            const celebration = document.getElementById('celebration');
+            const flowers = ['🌸', '🌺', '🌻', '🌹', '🌷', '⭐', '✨', '🎊', '🎉', '🏆'];
+            
+            const encouragement = document.createElement('div');
+            encouragement.className = 'encouragement';
+            encouragement.textContent = encouragements[Math.floor(Math.random() * encouragements.length)];
+            celebration.appendChild(encouragement);
+
+            for (let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    const flower = document.createElement('div');
+                    flower.className = 'flower';
+                    flower.textContent = flowers[Math.floor(Math.random() * flowers.length)];
+                    flower.style.left = Math.random() * 100 + '%';
+                    flower.style.top = '-50px';
+                    flower.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                    celebration.appendChild(flower);
+                    setTimeout(() => flower.remove(), 4000);
+                }, i * 100);
+            }
+
+            playSuccessSound();
+            celebration.classList.add('active');
+            setTimeout(() => {
+                celebration.classList.remove('active');
+                encouragement.remove();
+            }, 3000);
+        }
+
+        function playSuccessSound() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime);
+                oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1);
+                oscillator.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.2);
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.5);
+            } catch(e) { console.log('Audio not supported'); }
+        }
+
+        function speak(text, lang) {
+            if (!('speechSynthesis' in window)) {
+                alert('المتصفح لا يدعم النطق. استخدم Chrome.');
+                return;
+            }
+            
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = lang || (isArabic(text) ? 'ar-SA' : 'en-US');
+            utterance.rate = 0.9;
+            utterance.pitch = 1.1;
+            utterance.volume = 1;
+            
+            const voices = window.speechSynthesis.getVoices();
+            const arabicVoice = voices.find(v => v.lang.includes('ar'));
+            const englishVoice = voices.find(v => v.lang.includes('en'));
+            
+            if (lang === 'ar-SA' && arabicVoice) utterance.voice = arabicVoice;
+            if (lang === 'en-US' && englishVoice) utterance.voice = englishVoice;
+            
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function isArabic(text) {
+            return /[\u0600-\u06FF]/.test(text);
+        }
+
+        window.speechSynthesis.getVoices();
+
+        // فتح الصفحات
+        function openSubject(subject) {
+            currentSubject = subject;
+            const data = subjectsData[subject];
+            document.getElementById('homePage').classList.add('hidden');
+            document.getElementById('subjectPage').classList.add('active');
+            document.getElementById('dictionaryPage').classList.remove('active');
+            document.getElementById('subjectTitle').innerHTML = data.title;
+            document.getElementById('scoreDisplay').classList.add('show');
+            
+            const container = document.getElementById('lessonsContainer');
+            container.innerHTML = '';
+            
+            data.lessons.forEach((lesson, index) => {
+                const card = document.createElement('div');
+                card.className = 'lesson-card';
+                if (completedLessons[subject]?.includes(index)) card.classList.add('completed');
+                card.innerHTML = `
+                    <div style="font-size: 3rem;">${lesson.icon}</div>
+                    <h4>${lesson.title}</h4>
+                    <button class="btn" onclick="openLesson(${index})">ابدأ الدرس 🚀</button>
+                `;
+                container.appendChild(card);
+            });
+            
+            updateProgress();
+        }
+
+        // فتح القاموس - الدالة المُصلحة
+        function openDictionary() {
+            console.log('Opening dictionary...'); // للتصحيح
+            currentSubject = 'dictionary';
+            document.getElementById('homePage').classList.add('hidden');
+            document.getElementById('subjectPage').classList.remove('active');
+            document.getElementById('dictionaryPage').classList.add('active');
+            document.getElementById('scoreDisplay').classList.add('show');
+            showSavedWords();
+            
+            // تركيز تلقائي على حقل الإدخال
+            setTimeout(() => document.getElementById('dictInput').focus(), 100);
+        }
+
+        function goHome() {
+            document.getElementById('homePage').classList.remove('hidden');
+            document.getElementById('subjectPage').classList.remove('active');
+            document.getElementById('dictionaryPage').classList.remove('active');
+            document.getElementById('scoreDisplay').classList.remove('show');
+            currentSubject = null;
+        }
+
+        function openLesson(index) {
+            const lesson = subjectsData[currentSubject].lessons[index];
+            document.getElementById('lessonTitle').textContent = lesson.title;
+            document.getElementById('lessonImage').src = lesson.image;
+            document.getElementById('lessonBody').innerHTML = lesson.content;
+            document.getElementById('lessonModal').classList.add('active');
+            
+            setTimeout(() => speak(lesson.title, 'ar-SA'), 500);
+
+            if (!completedLessons[currentSubject]) completedLessons[currentSubject] = [];
+            if (!completedLessons[currentSubject].includes(index)) {
+                completedLessons[currentSubject].push(index);
+                updateProgress();
+            }
+        }
+
+        function closeLesson() {
+            document.getElementById('lessonModal').classList.remove('active');
+            window.speechSynthesis.cancel();
+        }
+
+        function updateProgress() {
+            if (!currentSubject || currentSubject === 'dictionary') return;
+            const total = subjectsData[currentSubject].lessons.length;
+            const completed = completedLessons[currentSubject]?.length || 0;
+            document.getElementById('progressBar').style.width = (completed / total * 100) + '%';
+        }
+
+        function checkAnswer(btn, isCorrect) {
+            const buttons = btn.parentElement.querySelectorAll('.option-btn, button');
+            buttons.forEach(b => b.disabled = true);
+            
+            if (isCorrect) {
+                btn.classList.add('correct');
+                addPoints(10);
+                celebrate();
+                setTimeout(() => speak('أحسنت! إجابة صحيحة!', 'ar-SA'), 500);
+            } else {
+                btn.classList.add('wrong');
+                buttons.forEach(b => {
+                    if (b.onclick?.toString().includes('true')) b.classList.add('correct');
+                });
+                speak('حاول مرة أخرى!', 'ar-SA');
+            }
+        }
+
+        function addPoints(points) {
+            currentScore += points;
+            document.getElementById('scoreValue').textContent = currentScore;
+            localStorage.setItem('academy_score', currentScore);
+        }
+
+        // القاموس - دوال مُصلحة
+        function translateWord() {
+            console.log('Translating...'); // للتصحيح
+            const input = document.getElementById('dictInput').value.trim();
+            const resultDiv = document.getElementById('translationResult');
+            
+            if (!input) {
+                alert('الرجاء كتابة كلمة للترجمة');
+                return;
+            }
+            
+            const lowerInput = input.toLowerCase();
+            let result = dictionaryDB[lowerInput] || dictionaryDB[input];
+            
+            if (!result) {
+                // ترجمة افتراضية مع صورة عامة
+                result = {
+                    ar: isArabic(input) ? input : 'غير معروف',
+                    en: isArabic(input) ? 'Unknown' : input.charAt(0).toUpperCase() + input.slice(1),
+                    img: 'https://cdn-icons-png.flaticon.com/512/2919/2919600.png'
+                };
+            }
+            
+            currentTranslation = { word: input, ...result };
+            
+            const isInputArabic = isArabic(input);
+            document.getElementById('resultImage').src = result.img;
+            document.getElementById('resultImage').onerror = function() {
+                this.src = 'https://cdn-icons-png.flaticon.com/512/2919/2919600.png';
+            };
+            
+            document.getElementById('resultText').innerHTML = `
+                <div style="font-size: 1.5rem; margin-bottom: 10px;">${isInputArabic ? 'الإنجليزية' : 'العربية'}</div>
+                <div style="font-size: 3rem; color: white;">${isInputArabic ? result.en : result.ar}</div>
+            `;
+            
+            document.getElementById('resultAr').textContent = result.ar;
+            document.getElementById('resultEn').textContent = result.en;
+            document.getElementById('currentWord').textContent = input;
+            
+            resultDiv.classList.add('show');
+            
+            // نطق تلقائي
+            speak(isInputArabic ? result.ar : result.en, isInputArabic ? 'ar-SA' : 'en-US');
+            
+            //滚动 إلى النتيجة
+            resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function saveCurrentWord() {
+            if (!currentTranslation) return;
+            
+            const word = currentTranslation.word;
+            if (!savedWords.some(w => w.word === word)) {
+                savedWords.push(currentTranslation);
+                localStorage.setItem('savedWords', JSON.stringify(savedWords));
+                showSavedWords();
+                celebrate();
+                speak('تم الحفظ في قاموسك الشخصي!', 'ar-SA');
+            } else {
+                alert('هذه الكلمة محفوظة مسبقاً!');
+            }
+        }
+
+        function showSavedWords() {
+            const container = document.getElementById('savedWordsContainer');
+            
+            if (savedWords.length === 0) {
+                container.innerHTML = '<p style="width: 100%; text-align: center; opacity: 0.7;">لا توجد كلمات محفوظة بعد. ابدأ الترجمة والحفظ!</p>';
+                return;
+            }
+            
+            container.innerHTML = '';
+            savedWords.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'word-card';
+                card.innerHTML = `
+                    <img src="${item.img}" alt="${item.en}" onerror="this.src='https://cdn-icons-png.flaticon.com/512/2919/2919600.png'">
+                    <h4>${item.ar}</h4>
+                    <p style="font-size: 1.2rem; color: #fbbf24;">${item.en}</p>
+                    <div style="margin-top: 15px;">
+                        <button class="read-btn" onclick="speak('${item.ar}', 'ar-SA')">🔊 عربي</button>
+                        <button class="read-btn" onclick="speak('${item.en}', 'en-US')">🔊 English</button>
+                        <button class="read-btn" onclick="deleteWord(${index})" style="background: linear-gradient(135deg, #ef4444, #dc2626);">🗑️ حذف</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function deleteWord(index) {
+            savedWords.splice(index, 1);
+            localStorage.setItem('savedWords', JSON.stringify(savedWords));
+            showSavedWords();
+            speak('تم الحذف', 'ar-SA');
+        }
+
+        // ألعاب
+        let memoryCards = [], flippedCards = [], matchedPairs = 0;
+
+        function initMemoryGame() {
+            const emojis = ['🍎', '🍌', '🍇', '🍊', '🍓', '🍉', '🍒', '🍍'];
+            const cards = [...emojis, ...emojis].sort(() => Math.random() - 0.5);
+            
+            const grid = document.getElementById('memoryGrid');
+            if (!grid) return;
+            
+            grid.innerHTML = '';
+            matchedPairs = 0;
+            flippedCards = [];
+            
+            cards.forEach((emoji, index) => {
+                const card = document.createElement('div');
+                card.className = 'memory-card';
+                card.dataset.emoji = emoji;
+                card.innerHTML = '❓';
+                card.onclick = () => flipMemoryCard(card);
+                grid.appendChild(card);
+            });
+        }
+
+        function flipMemoryCard(card) {
+            if (flippedCards.length >= 2 || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+            
+            card.innerHTML = card.dataset.emoji;
+            card.classList.add('flipped');
+            flippedCards.push(card);
+            
+            if (flippedCards.length === 2) {
+                setTimeout(() => {
+                    const [c1, c2] = flippedCards;
+                    if (c1.dataset.emoji === c2.dataset.emoji) {
+                        c1.classList.add('matched');
+                        c2.classList.add('matched');
+                        c1.classList.remove('flipped');
+                        c2.classList.remove('flipped');
+                        matchedPairs++;
+                        addPoints(5);
+                        celebrate();
+                        if (matchedPairs === 8) {
+                            setTimeout(() => {
+                                celebrate();
+                                speak('أحسنت! أكملت اللعبة!', 'ar-SA');
+                                setTimeout(initMemoryGame, 2000);
+                            }, 500);
+                        }
+                    } else {
+                        c1.innerHTML = '❓';
+                        c2.innerHTML = '❓';
+                        c1.classList.remove('flipped');
+                        c2.classList.remove('flipped');
+                    }
+                    flippedCards = [];
+                }, 600);
+            }
+        }
+
+        // بيانات الدروس
+        const subjectsData = {
+            english: {
+                title: '🇬🇧 اللغة الإنجليزية',
+                lessons: [
+                    {
+                        title: 'الحروف A-G',
+                        icon: '🔤',
+                        image: 'https://cdn-icons-png.flaticon.com/512/2919/2919600.png',
+                        content: `
+                            <div class="interactive-box" style="text-align: center;">
+                                <h3>تعلم الحروف مع الكلمات</h3>
+                            </div>
+                            <div class="interactive-box" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; text-align: center;">
+                                <div onclick="speak('A for Apple', 'en-US')" style="cursor: pointer; padding: 15px; background: rgba(255,0,0,0.2); border-radius: 15px;">
+                                    <div style="font-size: 3rem;">🍎</div>
+                                    <h4>A - Apple</h4>
+                                </div>
+                                <div onclick="speak('B for Ball', 'en-US')" style="cursor: pointer; padding: 15px; background: rgba(0,0,255,0.2); border-radius: 15px;">
+                                    <div style="font-size: 3rem;">⚽</div>
+                                    <h4>B - Ball</h4>
+                                </div>
+                                <div onclick="speak('C for Cat', 'en-US')" style="cursor: pointer; padding: 15px; background: rgba(255,165,0,0.2); border-radius: 15px;">
+                                    <div style="font-size: 3rem;">🐱</div>
+                                    <h4>C - Cat</h4>
+                                </div>
+                                <div onclick="speak('D for Dog', 'en-US')" style="cursor: pointer; padding: 15px; background: rgba(139,69,19,0.2); border-radius: 15px;">
+                                    <div style="font-size: 3rem;">🐕</div>
+                                    <h4>D - Dog</h4>
+                                </div>
+                            </div>
+                            <div class="interactive-box">
+                                <h4>🎯 ما هي الكلمة التي تبدأ بحرف B؟</h4>
+                                <button class="option-btn" onclick="checkAnswer(this, false)">🍎 Apple</button>
+                                <button class="option-btn" onclick="checkAnswer(this, true)">⚽ Ball</button>
+                                <button class="option-btn" onclick="checkAnswer(this, false)">🐱 Cat</button>
+                            </div>
+                            <button class="read-btn" onclick="speak('ما هي الكلمة التي تبدأ بحرف B؟', 'ar-SA')">🔊 اقرأ السؤال</button>
+                        `
+                    },
+                    {
+                        title: 'الألوان Colors',
+                        icon: '🎨',
+                        image: 'https://cdn-icons-png.flaticon.com/512/3093/3093965.png',
+                        content: `
+                            <div class="interactive-box" style="text-align: center;">
+                                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;">
+                                    <div onclick="speak('Red', 'en-US')" style="background: rgba(255,0,0,0.3); padding: 20px; border-radius: 15px; cursor: pointer;">
+                                        <div style="font-size: 3rem;">🔴</div>
+                                        <h4>Red - أحمر</h4>
+                                    </div>
+                                    <div onclick="speak('Blue', 'en-US')" style="background: rgba(0,0,255,0.3); padding: 20px; border-radius: 15px; cursor: pointer;">
+                                        <div style="font-size: 3rem;">🔵</div>
+                                        <h4>Blue - أزرق</h4>
+                                    </div>
+                                    <div onclick="speak('Green', 'en-US')" style="background: rgba(0,255,0,0.3); padding: 20px; border-radius: 15px; cursor: pointer;">
+                                        <div style="font-size: 3rem;">🟢</div>
+                                        <h4>Green - أخضر</h4>
+                                    </div>
+                                    <div onclick="speak('Yellow', 'en-US')" style="background: rgba(255,255,0,0.3); padding: 20px; border-radius: 15px; cursor: pointer;">
+                                        <div style="font-size: 3rem;">🟡</div>
+                                        <h4>Yellow - أصفر</h4>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="interactive-box">
+                                <h4>🎯 ما لون السماء؟</h4>
+                                <button class="option-btn" onclick="checkAnswer(this, false)" style="background: rgba(255,0,0,0.2)">🔴 Red</button>
+                                <button class="option-btn" onclick="checkAnswer(this, true)" style="background: rgba(0,0,255,0.2)">🔵 Blue</button>
+                            </div>
+                            <button class="read-btn" onclick="speak('ما لون السماء؟', 'ar-SA')">🔊 اقرأ السؤال</button>
+                        `
+                    },
+                    {
+                        title: 'الأرقام 1-5',
+                        icon: '🔢',
+                        image: 'https://cdn-icons-png.flaticon.com/512/3093/3093959.png',
+                        content: `
+                            <div class="interactive-box" style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; text-align: center;">
+                                ${[1,2,3,4,5].map(n => `
+                                    <div onclick="speak('${['One','Two','Three','Four','Five'][n-1]}', 'en-US')" style="cursor: pointer; padding: 15px; background: rgba(255,255,255,0.1); border-radius: 10px;">
+                                        <div style="font-size: 2rem;">${'⭐'.repeat(n)}</div>
+                                        <h4>${n}</h4>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            <div class="interactive-box">
+                                <h4>🎯 كم عدد النجوم؟</h4>
+                                <div style="font-size: 3rem; margin: 15px;">⭐⭐⭐⭐</div>
+                                <button class="option-btn" onclick="checkAnswer(this, true)">4 Four</button>
+                                <button class="option-btn" onclick="checkAnswer(this, false)">5 Five</button>
+                            </div>
+                            <button class="read-btn" onclick="speak('كم عدد النجوم؟', 'ar-SA')">🔊 اقرأ السؤال</button>
+                        `
+                    },
+                    {
+                        title: 'التحيات',
+                        icon: '👋',
+                        image: 'https://cdn-icons-png.flaticon.com/512/3093/3093976.png',
+                        content: `
+                            <div class="interactive-box">
+                                <div style="display: grid; gap: 15px;">
+                                    <div onclick="speak('Good morning', 'en-US')" style="background: rgba(255,200,0,0.2); padding: 20px; border-radius: 15px; cursor: pointer;">
+                                        <h4>☀️ Good morning - صباح الخير</h4>
+                                    </div>
+                                    <div onclick="speak('Thank you', 'en-US')" style="background: rgba(255,100,100,0.2); padding: 20px; border-radius: 15px; cursor: pointer;">
+                                        <h4>🙏 Thank you - شكراً</h4>
+                                    </div>
+                                    <div onclick="speak('Goodbye', 'en-US')" style="background: rgba(100,200,100,0.2); padding: 20px; border-radius: 15px; cursor: pointer;">
+                                        <h4>👋 Goodbye - وداعاً</h4>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="interactive-box">
+                                <h4>🎯 ماذا نقول في الصباح؟</h4>
+                                <button class="option-btn" onclick="checkAnswer(this, true)">☀️ Good morning</button>
+                                <button class="option-btn" onclick="checkAnswer(this, false)">🌙 Good evening</button>
+                            </div>
+                            <button class="read-btn" onclick="speak('ماذا نقول في الصباح؟', 'ar-SA')">🔊 اقرأ السؤال</button>
+                        `
+                    },
+                    {
+                        title: 'كلمات منوعة',
+                        icon: '📚',
+                        image: 'https://cdn-icons-png.flaticon.com/512/2702/2702134.png',
+                        content: `
+                            <div class="interactive-box" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; text-align: center;">
+                                <div onclick="speak('Book', 'en-US')" style="cursor: pointer;"><div style="font-size: 3rem;">📚</div><p>Book - كتاب</p></div>
+                                <div onclick="speak('Car', 'en-US')" style="cursor: pointer;"><div style="font-size: 3rem;">🚗</div><p>Car - سيارة</p></div>
+                                <div onclick="speak('House', 'en-US')" style="cursor: pointer;"><div style="font-size: 3rem;">🏠</div><p>House - بيت</p></div>
+                            </div>
+                            <div class="interactive-box">
+                                <h4>🎯 اختر الترجمة الصحيحة لـ "Book":</h4>
+                                <button class="option-btn" onclick="checkAnswer(this, false)">🚗 سيارة</button>
+                                <button class="option-btn" onclick="checkAnswer(this, true)">📚 كتاب</button>
+                                <button class="option-btn" onclick="checkAnswer(this, false)">🏠 بيت</button>
+                            </div>
+                            <button class="read-btn" onclick="speak('ما معنى كلمة Book؟', 'ar-SA')">🔊 اقرأ السؤال</button>
+                        `
+                    }
+                ]
+            },
+            arabic: {
+                title: '📖 اللغة العربية',
+                lessons: [
+                    {
+                        title: 'حروف الهجاء',
+                        icon: 'أ',
+                        image: 'https://cdn-icons-png.flaticon.com/512/2919/2919600.png',
+                        content: `
+                            <div class="interactive-box" style="text-align: center;">
+                                <h3>تعلم حروف اللغة العربية</h3>
+                            </div>
+                            <div class="interactive-box" style="font-size: 1.8rem; line-height: 3; text-align: center;">
+                                <span onclick="speak('ألف', 'ar-SA')" style="cursor: pointer; margin: 10px; padding: 10px; background: rgba(255,255,255,0.1); border-radius: 10px; display: inline-block;">أ</span>
+                                <span onclick="speak('باء', 'ar-SA')" style="cursor: pointer; margin: 10px; padding: 10px; background: rgba(255,255,255,0.1); border-radius: 10px; display: inline-block;">ب</span>
+                                <span onclick="speak('تاء', 'ar-SA')" style="cursor: pointer; margin: 10px; padding: 10px; background: rgba(255,255,255,0.1); border-radius: 10px; display: inline-block;">ت</span>
+                                <span onclick="speak('ثاء', 'ar-SA')" style="cursor: pointer; margin: 10px; padding: 10px; background: rgba(255,255,255,0.1); border-radius: 10px; display: inline-block;">ث</span>
+                                <span onclick="speak('جيم', 'ar-SA')" style="cursor: pointer; margin: 10px; padding: 10px; background: rgba(255,255,255,0.1); border-radius: 10px; display: inline-block;">ج</span>
+                                <span onclick="speak('حاء', 'ar-SA')" style="cursor: pointer; margin: 10px; padding: 10px; background: rgba(255,255,255,0.1); border-radius: 10px; display: inline-block;">ح</span>
+                                <span onclick="speak('خاء', 'ar-SA')" style="cursor: pointer; margin: 10px; padding: 10px; background: rgba(255,255,255,0.1); border-radius: 10px; display: inline-block;">خ</span>
+                            </div>
+                            <div class="interactive-box">
+                                <h4>🎯 اختر الحرف المفقود: أ - ب - ... - ث</h4>
+                                <button class="option-btn" onclick="checkAnswer(this, true)">تاء</button>
+                                <button class="option-btn" onclick="checkAnswer(this, false)">جيم</button>
+                            </div>
+                            <button class="read-btn" onclick="speak('ألف، باء، مفقود، ثاء. ما الحرف المفقود؟', 'ar-SA')">🔊 اقرأ السؤال</button>
+                        `
+                    },
+                    {
+                        title: 'الحركات القصيرة',
+                        icon: 'َ',
+                        image: 'https://cdn-icons-png.flaticon.com/512/2919/2919602.png',
+                        content: `
+                            <div class="interactive-box" style="font-size: 2rem; line-height: 2.5; text-align: center;">
+                                <div onclick="speak('بَـ با', 'ar-SA')" style="cursor: pointer; margin: 15px; padding: 15px; background: rgba(255,0,0,0.2); border-radius: 10px;">
+                                    بَـ <small>(با)</small> 🍌 بَنان
+                                </div>
+                                <div onclick="speak('بُـ بو', 'ar-SA')" style="cursor: pointer; margin: 15px; padding: 15px; background: rgba(0,0,255,0.2); border-radius: 10px;">
+                                    بُـ <small>(بو)</small> 🍿 بُن
+                                </div>
+                                <div onclick="speak('بِـ بي', 'ar-SA')" style="cursor: pointer; margin: 15px; padding: 15px; background: rgba(0,255,0,0.2); border-radius: 10px;">
+                                    بِـ <small>(بي)</small> 🐱 بِسة
+                                </div>
+                            </div>
+                            <div class="interactive-box">
+                                <h4>🎯 ما الحركة على حرف الباء في بَنان؟</h4>
+                                <button class="option-btn" onclick="checkAnswer(this, true)">الفتحة َ</button>
+                                <button class="option-btn" onclick="checkAnswer(this, false)">الكسرة ِ</button>
+                            </div>
+                            <button class="read-btn" onclick="speak('ما الحركة على حرف الباء في كلمة بَنان؟', 'ar-SA')">🔊 اقرأ السؤال</button>
+                        `
+                    },
+                    {
+                        title: 'كلمات بسيطة',
+                        icon: '📝',
+                        image: 'https://cdn-icons-png.flaticon.com/512/2919/2919603.png',
+                        content: `
+                            <div class="interactive-box" style="font-size: 1.8rem; line-height: 3; text-align: center;">
+                                <div onclick="speak('بيت', 'ar-SA')" style="cursor: pointer;">🏠 بَيتٌ</div>
+                                <div onclick="speak('كتاب', 'ar-SA')" style="cursor: pointer;">📚 كِتابٌ</div>
+                                <div onclick="speak('قلم', 'ar-SA')" style="cursor: pointer;">✏️ قَلَمٌ</div>
+                                <div onclick="speak('شمس', 'ar-SA')" style="cursor: pointer;">☀️ شَمسٌ</div>
+                                <div onclick="speak('قمر', 'ar-SA')" style="cursor: pointer;">🌙 قَمَرٌ</div>
+                            </div>
+                            <div class="interactive-box">
+                                <h4>🎯 ما الكلمة التي تبدأ بحرف الميم؟</h4>
+                                <button class="option-btn" onclick="checkAnswer(this, false)">🏠 بيت</button>
+                                <button class="option-btn" onclick="checkAnswer(this, false)">☀️ شمس</button>
+                                <button class="option-btn" onclick="checkAnswer(this, true)">🌙 قمر</button>
+                            </div>
+                            <button class="read-btn" onclick="speak('أي الكلمات تبدأ بحرف الميم؟', 'ar-SA')">🔊 اقرأ السؤال</button>
+                        `
+                    },
+                    {
+                        title: 'قصة: الأسد والفأر',
+                        icon: '📚',
+                        image: 'https://cdn-icons-png.flaticon.com/512/2919/2919604.png',
+                        content: `
+                            <div class="interactive-box" style="font-size: 1.3rem; line-height: 2.2;">
+                                <h3 style="text-align: center; color: #fbbf24; margin-bottom: 20px;">🦁 الأسد والفأر 🐭</h3>
+                                <p onclick="speak('يحكى أن أسداً كبيراً كان نائماً في الغابة', 'ar-SA')" style="cursor: pointer; background: rgba(255,255,255,0.1); padding: 10px; border-radius: 10px; margin: 10px 0;">يَحْكِي أَنَّ أَسَداً كَبِيراً كَانَ نائِماً... 🦁</p>
+                                <p onclick="speak('فجاء فأر صغير ومشى على خريره', 'ar-SA')" style="cursor: pointer; background: rgba(255,255,255,0.1); padding: 10px; border-radius: 10px; margin: 10px 0;">فَجاءَ فَأرٌ صَغيرٌ وَمَشى عَلى خَطْرِهِ... 🐭</p>
+                                <p onclick="speak('استيقظ الأسد وغضب وأمسك بالفأر', 'ar-SA')" style="cursor: pointer; background: rgba(255,255,255,0.1); padding: 10px; border-radius: 10px; margin: 10px 0;">اسْتَيْقَظَ الأَسَدُ وَغَضِبَ وَأَمْسَكَ بِالفَأرِ... 😠</p>
+                                <p onclick="speak('قال الفأر: أطلقني وسأكون لك خديمك', 'ar-SA')" style="cursor: pointer; background: rgba(255,255,255,0.1); padding: 10px; border-radius: 10px; margin: 10px 0;">قالَ الفَأرُ: "أَطْلِقْنِي وَسَأَكُونُ لَكَ خَدِيماً"... 🙏</p>
+                                <p onclick="speak('بعد أيام حرره الفأر من الشباك', 'ar-SA')" style="cursor: pointer; background: rgba(255,255,255,0.1); padding: 10px; border-radius: 10px; margin: 10px 0;">بَعْدَ أَيّامٍ حَرَّرَهُ مِنَ الشَّبَكَةِ... 🎉</p>
+                            </div>
+                            <div class="interactive-box">
+                                <h4>🎯 ما العبرة من القصة؟</h4>
+                                <button class="option-btn" onclick="checkAnswer(this, true)">لا تستهين بالضعفاء 💪</button>
+                                <button class="option-btn" onclick="checkAnswer(this, false)">الأسد دائماً قوي 🦁</button>
+                            </div>
+                            <button class="read-btn" onclick="speak('ما العبرة من قصة الأسد والفأر؟', 'ar-SA')">🔊 اقرأ السؤال</button>
+                        `
+                    },
+                    {
+                        title: 'تدريب على الكتابة',
+                        icon: '✍️',
+                        image: 'https://cdn-icons-png.flaticon.com/512/2919/2919605.png',
+                        content: `
+                            <div class="interactive-box" style="text-align: center;">
+                                <div style="font-size: 5rem; margin: 20px; animation: float 2s infinite;">أ ب ت ث ج</div>
+                                <p>اتبع الحروف بالإصبع</p>
+                            </div>
+                            <div class="interactive-box" style="font-size: 3rem; text-align: center;">
+                                <div onclick="speak('ألف', 'ar-SA')" style="cursor: pointer; margin: 20px; padding: 20px; background: rgba(255,100,100,0.2); border-radius: 15px;">أ</div>
+                                <div onclick="speak('باء', 'ar-SA')" style="cursor: pointer; margin: 20px; padding: 20px; background: rgba(100,255,100,0.2); border-radius: 15px;">ب</div>
+                                <div onclick="speak('تاء', 'ar-SA')" style="cursor: pointer; margin: 20px; padding: 20px; background: rgba(100,100,255,0.2); border-radius: 15px;">ت</div>
+                            </div>
+                            <div class="interactive-box">
+                                <h4>🎯 اكتب الحرف الذي يلي الباء:</h4>
+                                <button class="option-btn" onclick="checkAnswer(this, false)">ألف</button>
+                                <button class="option-btn" onclick="checkAnswer(this, true)">تاء</button>
+                                <button class="option-btn" onclick="checkAnswer(this, false)">ثاء</button>
+                            </div>
+                            <button class="read-btn" onclick="speak('ألف، باء، ما الحرف الثالث؟', 'ar-SA')">🔊 اقرأ السؤال</button>
+                        `
+                    }
+                ]
+            },
+            math: {
+                title: '🔢 الرياضيات',
+                lessons: [
+                    {
+                        title: 'الجمع ➕',
+                        icon: '➕',
+                        image: 'https://cdn-icons-png.flaticon.com/512/3093/3093959.png',
+                        content: `
+                            <div class="interactive-box" style="text-align: center;">
+                                <div style="font-size: 2.5rem; margin: 20px;">
+                                    🍎🍎 + 🍎🍎🍎 = 🍎🍎🍎🍎🍎
+                                </div>
+                                <h4>2 + 3 = 5</h4>
+                            </div>
+                            <div class="interactive-box">
+                                <h4>🎯 ⭐⭐⭐ + ⭐⭐ = ؟</h4>
+                                <button class="option-btn" onclick="checkAnswer(this, false)">4</button>
+                                <button class="option-btn" onclick="checkAnswer(this, true)">5</button>
+                                <button class="option-btn" onclick="checkAnswer(this, false)">6</button>
+                            </div>
+                            <button class="read-btn" onclick="speak('ثلاثة نجوم زائد نجمتين يساوي كم؟', 'ar-SA')">🔊 اقرأ السؤال</button>
+                        `
+                    },
+                    {
+                        title: 'الطرح ➖',
+                        icon: '➖',
+                        image: 'https://cdn-icons-png.flaticon.com/512/3093/3093960.png',
+                        content: `
+                            <div class="interactive-box" style="text-align: center;">
+                                <div style="font-size: 2.5rem; margin: 20px;">
+                                    🍌🍌🍌🍌🍌 - 🍌🍌 = 🍌🍌🍌
+                                </div>
+                                <h4>5 - 2 = 3</h4>
+                            </div>
+                            <div class="interactive-box">
+                                <h4>🎯 🎈🎈🎈🎈 - 🎈 = ؟</h4>
+                                <button class="option-btn" onclick="checkAnswer(this, false)">2</button>
+                                <button class="option-btn" onclick="checkAnswer(this, true)">3</button>
+                            </div>
+                            <button class="read-btn" onclick="speak('أربعة بالونات ناقص بالون واحد يساوي كم؟', 'ar-SA')">🔊 اقرأ السؤال</button>
+                        `
+                    },
+                    {
+                        title: 'زوجي أم فردي',
+                        icon: '🔢',
+                        image: 'https://cdn-icons-png.flaticon.com/512/3093/3093961.png',
+                        content: `
+                            <div class="interactive-box" style="text-align: center;">
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                                    <div style="background: rgba(0,255,0,0.2); padding: 20px; border-radius: 15px;">
+                                        <h4>✅ زوجي</h4>
+                                        <p>2, 4, 6, 8, 10</p>
+                                    </div>
+                                    <div style="background: rgba(255,0,0,0.2); padding: 20px; border-radius: 15px;">
+                                        <h4>❌ فردي</h4>
+                                        <p>1, 3, 5, 7, 9</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="interactive-box">
+                                <h4>🎯 العدد 6 هو:</h4>
+                                <button class="option-btn" onclick="checkAnswer(this, true)">✅ زوجي</button>
+                                <button class="option-btn" onclick="checkAnswer(this, false)">❌ فردي</button>
+                            </div>
+                            <button class="read-btn" onclick="speak('العدد ستة، هل هو زوجي أم فردي؟', 'ar-SA')">🔊 اقرأ السؤال</button>
+                        `
+                    },
+                    {
+                        title: 'جدول الضرب ×2',
+                        icon: '✖️',
+                        image: 'https://cdn-icons-png.flaticon.com/512/3093/3093962.png',
+                        content: `
+                            <div class="interactive-box" style="text-align: center; font-size: 1.3rem; line-height: 2.5;">
+                                <div onclick="speak('اثنان في واحد اثنان', 'ar-SA')" style="cursor: pointer; padding: 10px; background: rgba(255,255,255,0.1); border-radius: 10px; margin: 5px;">2 × 1 = 2</div>
+                                <div onclick="speak('اثنان في اثنين أربعة', 'ar-SA')" style="cursor: pointer; padding: 10px; background: rgba(255,255,255,0.1); border-radius: 10px; margin: 5px;">2 × 2 = 4</div>
+                                <div onclick="speak('اثنان في ثلاثة ستة', 'ar-SA')" style="cursor: pointer; padding: 10px; background: rgba(255,255,255,0.1); border-radius: 10px; margin: 5px;">2 × 3 = 6</div>
+                                <div onclick="speak('اثنان في أربعة ثمانية', 'ar-SA')" style="cursor: pointer; padding: 10px; background: rgba(255,255,255,0.1); border-radius: 10px; margin: 5px;">2 × 4 = 8</div>
+                            </div>
+                            <div class="interactive-box">
+                                <h4>🎯 2 × 4 = ؟</h4>
+                                <button class="option-btn" onclick="checkAnswer(this, false)">6</button>
+                                <button class="option-btn" onclick="checkAnswer(this, true)">8</button>
+                                <button class="option-btn" onclick="checkAnswer(this, false)">10</button>
+                            </div>
+                            <button class="read-btn" onclick="speak('اثنان في أربعة يساوي كم؟', 'ar-SA')">🔊 اقرأ السؤال</button>
+                        `
+                    },
+                    {
+                        title: 'ألغاز رياضية',
+                        icon: '🧩',
+                        image: 'https://cdn-icons-png.flaticon.com/512/3093/3093963.png',
+                        content: `
+                            <div class="interactive-box">
+                                <h4>🎯 3 + ? = 8</h4>
+                                <button class="option-btn" onclick="checkAnswer(this, false)">4</button>
+                                <button class="option-btn" onclick="checkAnswer(this, true)">5</button>
+                                <button class="option-btn" onclick="checkAnswer(this, false)">6</button>
+                            </div>
+                            <button class="read-btn" onclick="speak('ثلاثة زائد كم يساوي ثمانية؟', 'ar-SA')">🔊 اقرأ اللغز الأول</button>
+                            
+                            <div class="interactive-box">
+                                <h4>🎯 ? - 3 = 4</h4>
+                                <button class="option-btn" onclick="checkAnswer(this, true)">7</button>
+                                <button class="option-btn" onclick="checkAnswer(this, false)">6</button>
+                            </div>
+                            <button class="read-btn" onclick="speak('كم ناقص ثلاثة يساوي أربعة؟', 'ar-SA')">🔊 اقرأ اللغز الثاني</button>
+                        `
+                    }
+                ]
+            },
+            science: {
+                title: '🔬 العلوم',
+                lessons: [
+                    {
+                        title: 'أجزاء النبات',
+                        icon: '🌱',
+                        image: 'https://cdn-icons-png.flaticon.com/512/628/628283.png',
+                        content: `
+                            <div class="interactive-box">
+                                <div style="display: grid; gap: 15px;">
+                                    <div onclick="speak('الجذر يمتص الماء', 'ar-SA')" style="background: rgba(139,69,19,0.3); padding: 20px; border-radius: 15px; cursor: pointer;">
+                                        <h4>🌱 الجذر</h4>
+                                        <p>يمتص الماء من التربة</p>
+                                    </div>
+                                    <div onclick="speak('الساق تنقل الماء', 'ar-SA')" style="background: rgba(34,139,34,0.3); padding: 20px; border-radius: 15px; cursor: pointer;">
+                                        <h4>🌿 الساق</h4>
+                                        <p>تنقل الماء للأوراق</p>
+                                    </div>
+                                    <div onclick="speak('الورقة تصنع الطعام', 'ar-SA')" style="background: rgba(0,128,0,0.3); padding: 20px; border-radius: 15px; cursor: pointer;">
+                                        <h4>🍃 الورقة</h4>
+                                        <p>تصنع الطعام</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="interactive-box">
+                                <h4>🎯 ما الجزء الذي يصنع الطعام؟</h4>
+                                <button class="option-btn" onclick="checkAnswer(this, true)">🍃 الورقة</button>
+                                <button class="option-btn" onclick="checkAnswer(this, false)">🌱 الجذر</button>
+                            </div>
+                            <button class="read-btn" onclick="speak('ما جزء النبات الذي يصنع الطعام؟', 'ar-SA')">🔊 اقرأ السؤال</button>
+                        `
+                    },
+                    {
+                        title: 'دورة الماء',
+                        icon: '💧',
+                        image: 'https://cdn-icons-png.flaticon.com/512/414/414927.png',
+                        content: `
+                            <div class="interactive-box">
+                                <div style="display: grid; gap: 15px; text-align: center;">
+                                    <div onclick="speak('التبخر: الشمس تسخن الماء', 'ar-SA')" style="background: rgba(255,200,0,0.3); padding: 20px; border-radius: 15px; cursor: pointer;">
+                                        <div style="font-size: 3rem;">☀️</div>
+                                        <h4>1️⃣ التبخر</h4>
+                                    </div>
+                                    <div onclick="speak('التكثف: تتكون الغيوم', 'ar-SA')" style="background: rgba(200,200,200,0.3); padding: 20px; border-radius: 15px; cursor: pointer;">
+                                        <div style="font-size: 3rem;">☁️</div>
+                                        <h4>2️⃣ التكثف</h4>
+                                    </div>
+                                    <div onclick="speak('الهطول: نزول المطر', 'ar-SA')" style="background: rgba(100,150,255,0.3); padding: 20px; border-radius: 15px; cursor: pointer;">
+                                        <div style="font-size: 3rem;">🌧️</div>
+                                        <h4>3️⃣ الهطول</h4>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="interactive-box">
+                                <h4>🎯 ماذا يسمى تحول الماء لبخار؟</h4>
+                                <button class="option-btn" onclick="checkAnswer(this, true)">التبخر ☀️</button>
+                                <button class="option-btn" onclick="checkAnswer(this, false)">الهطول 🌧️</button>
+                            </div>
+                            <button class="read-btn" onclick="speak('ماذا يسمى تحول الماء إلى بخار؟', 'ar-SA')">🔊 اقرأ السؤال</button>
+                        `
+                    },
+                    {
+                        title: 'حيوانات المزرعة',
+                        icon: '🐄',
+                        image: 'https://cdn-icons-png.flaticon.com/512/616/616554.png',
+                        content: `
+                            <div class="interactive-box">
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                                    <div style="background: rgba(255,255,0,0.2); padding: 20px; border-radius: 15px; text-align: center;" onclick="speak('البقرة تعطينا الحليب', 'ar-SA')">
+                                        <div style="font-size: 4rem;">🐄</div>
+                                        <h4>بقرة 🥛</h4>
+                                    </div>
+                                    <div style="background: rgba(255,200,100,0.2); padding: 20px; border-radius: 15px; text-align: center;" onclick="speak('الدجاجة تعطينا البيض', 'ar-SA')">
+                                        <div style="font-size: 4rem;">🐔</div>
+                                        <h4>دجاجة 🥚</h4>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="interactive-box">
+                                <h4>🎯 ماذا تعطينا البقرة؟</h4>
+                                <button class="option-btn" onclick="checkAnswer(this, false)">🥚 بيض</button>
+                                <button class="option-btn" onclick="checkAnswer(this, true)">🥛 حليب</button>
+                            </div>
+                            <button class="read-btn" onclick="speak('ماذا تعطينا البقرة؟', 'ar-SA')">🔊 اقرأ السؤال</button>
+                        `
+                    },
+                    {
+                        title: 'النظام الشمسي',
+                        icon: '🚀',
+                        image: 'https://cdn-icons-png.flaticon.com/512/947/947694.png',
+                        content: `
+                            <div class="interactive-box">
+                                <div onclick="speak('الشمس نجم كبير', 'ar-SA')" style="background: radial-gradient(circle, #ffd700, #ff8c00); padding: 25px; border-radius: 20px; text-align: center; margin: 15px 0; color: #333;">
+                                    <div style="font-size: 4rem;">☀️</div>
+                                    <h4>الشمس</h4>
+                                </div>
+                                <div onclick="speak('الأرض كوكبنا', 'ar-SA')" style="background: linear-gradient(135deg, #1e90ff, #228b22); padding: 25px; border-radius: 20px; text-align: center; margin: 15px 0;">
+                                    <div style="font-size: 4rem;">🌍</div>
+                                    <h4>الأرض</h4>
+                                </div>
+                                <div onclick="speak('القمر يدور حول الأرض', 'ar-SA')" style="background: linear-gradient(135deg, #c0c0c0, #808080); padding: 25px; border-radius: 20px; text-align: center; margin: 15px 0;">
+                                    <div style="font-size: 4rem;">🌙</div>
+                                    <h4>القمر</h4>
+                                </div>
+                            </div>
+                            <div class="interactive-box">
+                                <h4>🎯 على أي كوكب نعيش؟</h4>
+                                <button class="option-btn" onclick="checkAnswer(this, true)">🌍 الأرض</button>
+                                <button class="option-btn" onclick="checkAnswer(this, false)">🌙 القمر</button>
+                            </div>
+                            <button class="read-btn" onclick="speak('على أي كوكب نعيش؟', 'ar-SA')">🔊 اقرأ السؤال</button>
+                        `
+                    },
+                    {
+                        title: 'حواس الجسم',
+                        icon: '👁️',
+                        image: 'https://cdn-icons-png.flaticon.com/512/3048/3048386.png',
+                        content: `
+                            <div class="interactive-box">
+                                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;">
+                                    <div onclick="speak('نرى بالعين', 'ar-SA')" style="background: rgba(255,100,100,0.3); padding: 20px; border-radius: 15px; text-align: center; cursor: pointer;">
+                                        <div style="font-size: 3rem;">👁️</div>
+                                        <h4>البصر</h4>
+                                    </div>
+                                    <div onclick="speak('نسمع بالأذن', 'ar-SA')" style="background: rgba(100,100,255,0.3); padding: 20px; border-radius: 15px; text-align: center; cursor: pointer;">
+                                        <div style="font-size: 3rem;">👂</div>
+                                        <h4>السمع</h4>
+                                    </div>
+                                    <div onclick="speak('نشم بالأنف', 'ar-SA')" style="background: rgba(255,200,100,0.3); padding: 20px; border-radius: 15px; text-align: center; cursor: pointer;">
+                                        <div style="font-size: 3rem;">👃</div>
+                                        <h4>الشم</h4>
+                                    </div>
+                                    <div onclick="speak('نتذوق باللسان', 'ar-SA')" style="background: rgba(255,100,200,0.3); padding: 20px; border-radius: 15px; text-align: center; cursor: pointer;">
+                                        <div style="font-size: 3rem;">👅</div>
+                                        <h4>التذوق</h4>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="interactive-box">
+                                <h4>🎯 نسمع بـ:</h4>
+                                <button class="option-btn" onclick="checkAnswer(this, false)">👁️ العين</button>
+                                <button class="option-btn" onclick="checkAnswer(this, true)">👂 الأذن</button>
+                            </div>
+                            <button class="read-btn" onclick="speak('بأي عضو نسمع؟', 'ar-SA')">🔊 اقرأ السؤال</button>
+                        `
+                    }
+                ]
+            },
+            islamic: {
+                title: '🕌 التربية الإسلامية',
+                lessons: [
+                    {
+                        title: 'أركان الإسلام',
+                        icon: '🕋',
+                        image: 'https://cdn-icons-png.flaticon.com/512/2919/2919606.png',
+                        content: `
+                            <div class="interactive-box" style="font-size: 1.2rem; line-height: 2.5;">
+                                <div onclick="speak('الشهادتان', 'ar-SA')" style="background: rgba(255,215,0,0.2); padding: 15px; border-radius: 15px; margin: 10px 0; cursor: pointer;">
+                                    <h4>1️⃣ الشهادتان</h4>
+                                    <p>لا إله إلا الله...</p>
+                                </div>
+                                <div onclick="speak('الصلاة خمس مرات', 'ar-SA')" style="background: rgba(0,100,200,0.2); padding: 15px; border-radius: 15px; margin: 10px 0; cursor: pointer;">
+                                    <h4>2️⃣ الصلاة 🕌</h4>
+                                    <p>خمس صلوات في اليوم</p>
+                                </div>
+                                <div onclick="speak('الزكاة لمساعدة الفقراء', 'ar-SA')" style="background: rgba(0,150,100,0.2); padding: 15px; border-radius: 15px; margin: 10px 0; cursor: pointer;">
+                                    <h4>3️⃣ الزكاة 💰</h4>
+                                </div>
+                                <div onclick="speak('الصيام في رمضان', 'ar-SA')" style="background: rgba(150,100,0,0.2); padding: 15px; border-radius: 15px; margin: 10px 0; cursor: pointer;">
+                                    <h4>4️⃣ الصيام 🌙</h4>
+                                </div>
+                                <div onclick="speak('الحج للبيت الحرام', 'ar-SA')" style="background: rgba(100,50,150,0.2); padding: 15px; border-radius: 15px; margin: 10px 0; cursor: pointer;">
+                                    <h4>5️⃣ الحج 🕋</h4>
+                                </div>
+                            </div>
+                            <div class="interactive-box">
+                                <h4>🎯 كم ركناً للإسلام؟</h4>
+                                <button class="option-btn" onclick="checkAnswer(this, true)">5️⃣ خمسة</button>
+                                <button class="option-btn" onclick="checkAnswer(this, false)">4️⃣ أربعة</button>
+                            </div>
+                            <button class="read-btn" onclick="speak('كم ركناً للإسلام؟', 'ar-SA')">🔊 اقرأ السؤال</button>
+                        `
+                    },
+                    {
+                        title: 'سورة الفاتحة',
+                        icon: '📿',
+                        image: 'https://cdn-icons-png.flaticon.com/512/2919/2919607.png',
+                        content: `
+                            <div class="interactive-box" style="font-size: 1.6rem; line-height: 3; text-align: center;">
+                                <p onclick="speak('بسم الله الرحمن الرحيم', 'ar-SA')" style="cursor: pointer; padding: 10px; background: rgba(255,255,255,0.1); border-radius: 10px; margin: 10px 0;">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</p>
+                                <p onclick="speak('الحمد لله رب العالمين', 'ar-SA')" style="cursor: pointer; padding: 10px; background: rgba(255,255,255,0.1); border-radius: 10px; margin: 10px 0;">الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ</p>
+                                <p onclick="speak('الرحمن الرحيم', 'ar-SA')" style="cursor: pointer; padding: 10px; background: rgba(255,255,255,0.1); border-radius: 10px; margin: 10px 0;">الرَّحْمَنِ الرَّحِيمِ</p>
+                                <p onclick="speak('مالك يوم الدين', 'ar-SA')" style="cursor: pointer; padding: 10px; background: rgba(255,255,255,0.1); border-radius: 10px; margin: 10px 0;">مَالِكِ يَوْمِ الدِّينِ</p>
+                                <p onclick="speak('إياك نعبد وإياك نستعين', 'ar-SA')" style="cursor: pointer; padding: 10px; background: rgba(255,255,255,0.1); border-radius: 10px; margin: 10px 0;">إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ</p>
+                                <p onclick="speak('اهدنا الصراط المستقيم', 'ar-SA')" style="cursor: pointer; padding: 10px; background: rgba(255,255,255,0.1); border-radius: 10px; margin: 10px 0;">اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ</p>
+                            </div>
+                            <div class="interactive-box">
+                                <h4>🎯 كم آية في الفاتحة؟</h4>
+                                <button class="option-btn" onclick="checkAnswer(this, false)">5️⃣</button>
+                                <button class="option-btn" onclick="checkAnswer(this, true)">7️⃣ سبع</button>
+                            </div>
+                            <button class="read-btn" onclick="speak('كم آية في سورة الفاتحة؟', 'ar-SA')">🔊 اقرأ السؤال</button>
+                        `
+                    },
+                    {
+                        title: 'أذكار الصباح',
+                        icon: '🌅',
+                        image: 'https://cdn-icons-png.flaticon.com/512/2919/2919608.png',
+                        content: `
+                            <div class="interactive-box" style="font-size: 1.2rem; line-height: 2.5;">
+                                <div onclick="speak('أصبحنا وأصبح الملك لله', 'ar-SA')" style="background: rgba(255,200,0,0.2); padding: 20px; border-radius: 15px; margin: 15px 0; cursor: pointer;">
+                                    <h4>🌅 الصباح</h4>
+                                    <p>"أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ..."</p>
+                                </div>
+                                <div onclick="speak('بسم الله الذي لا يضر مع اسمه شيء', 'ar-SA')" style="background: rgba(0,150,200,0.2); padding: 20px; border-radius: 15px; margin: 15px 0; cursor: pointer;">
+                                    <h4>🛡️ الحماية (3 مرات)</h4>
+                                    <p>"بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ..."</p>
+                                </div>
+                            </div>
+                            <div class="interactive-box">
+                                <h4>🎯 كم مرة نقرأ ذكر الحماية؟</h4>
+                                <button class="option-btn" onclick="checkAnswer(this, false)">مرة</button>
+                                <button class="option-btn" onclick="checkAnswer(this, true)">ثلاث مرات</button>
+                            </div>
+                            <button class="read-btn" onclick="speak('كم مرة نقرأ: بسم الله الذي لا يضر؟', 'ar-SA')">🔊 اقرأ السؤال</button>
+                        `
+                    },
+                    {
+                        title: 'قصة موسى عليه السلام',
+                        icon: '⚡',
+                        image: 'https://cdn-icons-png.flaticon.com/512/2919/2919609.png',
+                        content: `
+                            <div class="interactive-box" style="font-size: 1.2rem; line-height: 2.2;">
+                                <h3 style="text-align: center; color: #fbbf24; margin-bottom: 20px;">⚡ موسى عليه السلام</h3>
+                                <p onclick="speak('ولد موسى في زمن فرعون الظالم', 'ar-SA')" style="cursor: pointer; background: rgba(255,255,255,0.1); padding: 15px; border-radius: 10px; margin: 10px 0;">وُلِدَ مُوسَى فِي زَمَنِ فِرْعَوْنَ... 👶</p>
+                                <p onclick="speak('أمه وضعته في التابوت في النهر', 'ar-SA')" style="cursor: pointer; background: rgba(255,255,255,0.1); padding: 15px; border-radius: 10px; margin: 10px 0;">أُمُّهُ وَضَعَتْهُ فِي التَّابُوتِ... 🧺</p>
+                                <p onclick="speak('رفعته أسرة فرعون', 'ar-SA')" style="cursor: pointer; background: rgba(255,255,255,0.1); padding: 15px; border-radius: 10px; margin: 10px 0;">رَفَعَتْهُ أُسْرَةُ فِرْعَوْنَ... 🏰</p>
+                                <p onclick="speak('أصبح نبياً وعصاه تصبح حية', 'ar-SA')" style="cursor: pointer; background: rgba(255,255,255,0.1); padding: 15px; border-radius: 10px; margin: 10px 0;">أُرْسِلَ نَبِيّاً وَالْعَصَا حَيَّةً... 🐍</p>
+                                <p onclick="speak('شق الله له البحر وأغرق فرعون', 'ar-SA')" style="cursor: pointer; background: rgba(255,255,255,0.1); padding: 15px; border-radius: 10px; margin: 10px 0;">شَقَّ اللَّهُ لَهُ الْبَحْرَ... 🌊</p>
+                            </div>
+                            <div class="interactive-box">
+                                <h4>🎯 ماذا تحولت عصا موسى؟</h4>
+                                <button class="option-btn" onclick="checkAnswer(this, false)">🦅 طائر</button>
+                                <button class="option-btn" onclick="checkAnswer(this, true)">🐍 حية</button>
+                            </div>
+                            <button class="read-btn" onclick="speak('ماذا تحولت عصا موسى؟', 'ar-SA')">🔊 اقرأ السؤال</button>
+                        `
+                    },
+                    {
+                        title: 'آداب الطعام',
+                        icon: '🍽️',
+                        image: 'https://cdn-icons-png.flaticon.com/512/2919/2919610.png',
+                        content: `
+                            <div class="interactive-box" style="text-align: center;">
+                                <div onclick="speak('بسم الله الرحمن الرحيم', 'ar-SA')" style="background: linear-gradient(135deg, rgba(0,150,200,0.3), rgba(0,200,150,0.3)); padding: 25px; border-radius: 20px; margin: 15px 0; cursor: pointer;">
+                                    <h4>📿 قبل الأكل</h4>
+                                    <p style="font-size: 1.5rem;">"بِسْمِ اللَّهِ"</p>
+                                </div>
+                                <div onclick="speak('الحمد لله الذي أطعمني', 'ar-SA')" style="background: linear-gradient(135deg, rgba(200,100,0,0.3), rgba(255,150,0,0.3)); padding: 25px; border-radius: 20px; margin: 15px 0; cursor: pointer;">
+                                    <h4>🙏 بعد الأكل</h4>
+                                    <p style="font-size: 1.3rem;">"الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنِي..."</p>
+                                </div>
+                            </div>
+                            <div class="interactive-box">
+                                <h4>🎯 ماذا نقول قبل الأكل؟</h4>
+                                <button class="option-btn" onclick="checkAnswer(this, true)">📿 بسم الله</button>
+                                <button class="option-btn" onclick="checkAnswer(this, false)">🙏 الحمد لله</button>
+                            </div>
+                            <button class="read-btn" onclick="speak('ماذا نقول قبل أن نأكل؟', 'ar-SA')">🔊 اقرأ السؤال</button>
+                        `
+                    }
+                ]
+            },
+            games: {
+                title: '🎮 ألعاب تعليمية',
+                lessons: [
+                    {
+                        title: 'لعبة الذاكرة 16 🧠',
+                        icon: '🧠',
+                        image: 'https://cdn-icons-png.flaticon.com/512/3063/3063822.png',
+                        content: `
+                            <div class="interactive-box" style="text-align: center;">
+                                <h3>🎯 اجمع الأزواج المتشابهة!</h3>
+                                <p>انقر على المربعات لكشف الصور</p>
+                            </div>
+                            <div class="interactive-box">
+                                <div class="memory-grid-16" id="memoryGrid"></div>
+                                <button class="btn" onclick="initMemoryGame()" style="width: 100%; margin-top: 20px;">🔄 لعبة جديدة</button>
+                            </div>
+                        `
+                    },
+                    {
+                        title: 'لعبة الألوان 🎨',
+                        icon: '🎨',
+                        image: 'https://cdn-icons-png.flaticon.com/512/3093/3093965.png',
+                        content: `
+                            <div class="interactive-box" style="text-align: center;">
+                                <h3>🎨 انقر على اللون المطلوب!</h3>
+                                <div id="colorGame" style="margin: 20px 0;">
+                                    <div id="targetColor" style="font-size: 4rem; margin: 20px;">🔴</div>
+                                    <h4 id="colorName" style="color: #fbbf24;">أحمر</h4>
+                                </div>
+                            </div>
+                            <div class="interactive-box">
+                                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;">
+                                    <button class="option-btn" onclick="checkColorGame('red')" style="background: rgba(255,0,0,0.3); font-size: 3rem;">🔴</button>
+                                    <button class="option-btn" onclick="checkColorGame('blue')" style="background: rgba(0,0,255,0.3); font-size: 3rem;">🔵</button>
+                                    <button class="option-btn" onclick="checkColorGame('green')" style="background: rgba(0,255,0,0.3); font-size: 3rem;">🟢</button>
+                                    <button class="option-btn" onclick="checkColorGame('yellow')" style="background: rgba(255,255,0,0.3); font-size: 3rem;">🟡</button>
+                                </div>
+                            </div>
+                        `
+                    },
+                    {
+                        title: 'الرياضيات السريعة 🧮',
+                        icon: '🧮',
+                        image: 'https://cdn-icons-png.flaticon.com/512/3093/3093959.png',
+                        content: `
+                            <div class="interactive-box" style="text-align: center;">
+                                <h3>⚡ أسرع معالج!</h3>
+                                <div id="mathGame" style="margin: 20px 0;">
+                                    <div id="mathQuestion" style="font-size: 3rem; margin: 20px;">5 + 3 = ?</div>
+                                </div>
+                            </div>
+                            <div class="interactive-box" id="mathOptions">
+                                <!-- تُملأ ديناميكياً -->
+                            </div>
+                            <button class="btn" onclick="generateMathQuestion()" style="width: 100%;">🔄 سؤال جديد</button>
+                        `
+                    }
+                ]
+            }
+        };
+
+        // ألعاب إضافية
+        let currentColorTarget = 'red';
+        const colorMap = {
+            'red': { emoji: '🔴', name: 'أحمر' },
+            'blue': { emoji: '🔵', name: 'أزرق' },
+            'green': { emoji: '🟢', name: 'أخضر' },
+            'yellow': { emoji: '🟡', name: 'أصفر' }
+        };
+
+        function checkColorGame(color) {
+            if (color === currentColorTarget) {
+                addPoints(5);
+                celebrate();
+                speak('أحسنت! لون صحيح!', 'ar-SA');
+                const colors = ['red', 'blue', 'green', 'yellow'];
+                currentColorTarget = colors[Math.floor(Math.random() * colors.length)];
+                const target = colorMap[currentColorTarget];
+                document.getElementById('targetColor').textContent = target.emoji;
+                document.getElementById('colorName').textContent = target.name;
+                setTimeout(() => speak(`انقر على اللون ${target.name}`, 'ar-SA'), 1000);
+            } else {
+                speak('حاول ثانية!', 'ar-SA');
+            }
+        }
+
+        let currentMathAnswer = 8;
+        function generateMathQuestion() {
+            const a = Math.floor(Math.random() * 10) + 1;
+            const b = Math.floor(Math.random() * 10) + 1;
+            currentMathAnswer = a + b;
+            document.getElementById('mathQuestion').textContent = `${a} + ${b} = ?`;
+            const options = [currentMathAnswer, currentMathAnswer + 1, currentMathAnswer - 1].sort(() => Math.random() - 0.5);
+            const container = document.getElementById('mathOptions');
+            container.innerHTML = options.map(opt => `
+                <button class="option-btn" onclick="checkMathGame(${opt})" style="font-size: 2rem;">${opt}</button>
+            `).join('');
+        }
+
+        function checkMathGame(answer) {
+            if (answer === currentMathAnswer) {
+                addPoints(10);
+                celebrate();
+                speak('صحيح! أنت سريع!', 'ar-SA');
+                setTimeout(generateMathQuestion, 1500);
+            } else {
+                speak('خطأ! حاول مرة أخرى!', 'ar-SA');
+            }
+        }
+
+        // تهيئة الألعاب
+        const originalOpenLesson = openLesson;
+        openLesson = function(index) {
+            originalOpenLesson(index);
+            const lesson = subjectsData[currentSubject].lessons[index];
+            if (lesson.title.includes('ذاكرة')) setTimeout(initMemoryGame, 100);
+            if (lesson.title.includes('ألوان')) {
+                setTimeout(() => {
+                    const colors = ['red', 'blue', 'green', 'yellow'];
+                    currentColorTarget = colors[Math.floor(Math.random() * colors.length)];
+                    const target = colorMap[currentColorTarget];
+                    document.getElementById('targetColor').textContent = target.emoji;
+                    document.getElementById('colorName').textContent = target.name;
+                }, 100);
+            }
+            if (lesson.title.includes('رياضيات')) setTimeout(generateMathQuestion, 100);
+        };
+
+        // Service Worker
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('service-worker.js')
+                .then((reg) => console.log('Service Worker registered', reg))
+                .catch((err) => console.log('Service Worker error', err));
+        }
+
+        // تثبيت التطبيق
+        let deferredPrompt;
+        const installBtn = document.getElementById('installBtn');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installBtn.classList.add('show');
+        });
+
+        function installApp() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        installBtn.style.display = 'none';
+                    }
+                    deferredPrompt = null;
+                });
+            }
+        }
+
+        document.getElementById('lessonModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('lessonModal')) closeLesson();
+        });
+
+        if ('Notification' in window && Notification.permission === 'granted') {
+            setTimeout(() => {
+                new Notification('أكاديمية مصطفى 🎓', {
+                    body: 'هل بدأت التعلم اليوم؟ 📚',
+                    icon: 'icon-192.png'
+                });
+            }, 15000);
+        }
+
+        document.addEventListener('click', () => {
+            if (window.speechSynthesis) window.speechSynthesis.getVoices();
+        }, { once: true });
+
+        // تحميل النقاط المحفوظة
+        function loadScore() {
+            const saved = localStorage.getItem('academy_score');
+            if (saved) currentScore = parseInt(saved);
+            document.getElementById('scoreValue').textContent = currentScore;
+        }
+        loadScore();
+    </script>
+</body>
+</html>
